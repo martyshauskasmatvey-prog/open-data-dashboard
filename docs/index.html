@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Open Data Dashboard</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>📊 Аналитика открытых данных</h1>
+        <p class="subtitle">Метеоданные Open-Meteo: тренды, скользящее среднее, аномалии и экспорт CSV</p>
+      </div>
+      <div class="controls">
+        <select id="city"></select>
+        <select id="days">
+          <option value="7">7 дней</option>
+          <option value="14" selected>14 дней</option>
+          <option value="30">30 дней</option>
+        </select>
+        <button id="export">⬇ CSV</button>
+      </div>
+    </header>
+
+    <div class="source-row">
+      <span id="sourceBadge" class="badge">загрузка…</span>
+      <span id="anomalyNote" class="anomaly-note"></span>
+    </div>
+
+    <section class="kpis" id="kpis"></section>
+
+    <section class="charts">
+      <div class="card">
+        <h2>Температура (°C): макс, мин и скользящее среднее</h2>
+        <svg id="tempChart" viewBox="0 0 800 280"></svg>
+      </div>
+      <div class="card">
+        <h2>Осадки (мм)</h2>
+        <svg id="precipChart" viewBox="0 0 800 200"></svg>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Детектор аномалий (|z| ≥ 2)</h2>
+      <div id="anomalies"></div>
+    </section>
+  </div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

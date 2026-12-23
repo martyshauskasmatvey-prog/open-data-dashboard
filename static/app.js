@@ -101,11 +101,69 @@ function renderAnomalies(anomalies) {
   anomaliesEl.innerHTML = `<table><thead><tr><th>Дата</th><th>Макс. t</th><th>Z-score</th><th>Тип</th></tr></thead><tbody>${rows}</tbody></table>`
 }
 
+
+const OFFLINE_DEMO = location.hostname.endsWith('.github.io')
+const DEMO_CITIES = [
+  { id: 'moscow', name: 'Москва' },
+  { id: 'spb', name: 'Санкт-Петербург' },
+  { id: 'berlin', name: 'Берлин' },
+  { id: 'tokyo', name: 'Токио' },
+  { id: 'newyork', name: 'Нью-Йорк' },
+]
+
+function demoWeather(city, days) {
+  const seed = [...city].reduce((a, c) => a + c.charCodeAt(0), 0)
+  const end = new Date('2026-12-23T00:00:00Z')
+  const dates = [], temp_max = [], temp_min = [], precipitation = [], wind_max = []
+  for (let i = days - 1; i >= 0; i--) {
+    const d = new Date(end.getTime() - i * 86400000)
+    const x = (days - 1 - i) + seed
+    dates.push(d.toISOString().slice(0, 10))
+    const base = Math.sin(x * 0.45) * 4 + Math.cos(x * 0.17) * 2
+    const spike = (days - 1 - i === Math.floor(days / 2)) ? 9 : 0
+    temp_max.push(Number((2 + base + spike).toFixed(1)))
+    temp_min.push(Number((-4 + base * 0.8).toFixed(1)))
+    precipitation.push(Number(Math.max(0, Math.sin(x * 0.9) * 1.4 + 0.6).toFixed(2)))
+    wind_max.push(Number((8 + Math.abs(Math.cos(x * 0.6)) * 10).toFixed(1)))
+  }
+  const mean = (arr) => Number((arr.reduce((a, b) => a + b, 0) / arr.length).toFixed(2))
+  const std = (arr) => {
+    const m = mean(arr)
+    return Math.sqrt(mean(arr.map((v) => (v - m) ** 2))) || 1
+  }
+  const m = mean(temp_max), s = std(temp_max)
+  const anomalies = temp_max.map((v, i) => ({ label: dates[i], value: v, z_score: Number(((v - m) / s).toFixed(2)), kind: v > m ? 'high' : 'low' }))
+    .filter((a) => Math.abs(a.z_score) >= 2)
+  const maWindow = 3
+  const temp_max_ma = temp_max.map((_, i) => {
+    const slice = temp_max.slice(Math.max(0, i - maWindow + 1), i + 1)
+    return Number(mean(slice).toFixed(2))
+  })
+  return {
+    city, days, dates, temp_max, temp_min, temp_max_ma, precipitation, wind_max, anomalies,
+    stats: { temp_max: { mean: m, max: Math.max(...temp_max) }, precipitation: { mean: mean(precipitation) }, wind_max: { max: Math.max(...wind_max) } },
+    source: 'demo-offline',
+  }
+}
+
+function downloadCsv(city, days) {
+  const d = demoWeather(city, days)
+  const lines = ['date,temp_max,temp_min,temp_max_ma,precipitation,wind_max']
+  d.dates.forEach((_, i) => lines.push([d.dates[i], d.temp_max[i], d.temp_min[i], d.temp_max_ma[i], d.precipitation[i], d.wind_max[i]].join(',')))
+  const url = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8' }))
+  const a = document.createElement('a')
+  a.href = url
+  a.download = `weather-${city}-${days}.csv`
+  a.click()
+  URL.revokeObjectURL(url)
+}
+
 async function load() {
   const city = citySelect.value || 'moscow'
   const days = daysSelect.value
-  const res = await fetch(`/api/weather?city=${encodeURIComponent(city)}&days=${encodeURIComponent(days)}`)
-  const data = await res.json()
+  const data = OFFLINE_DEMO
+    ? demoWeather(city, Number(days))
+    : await (await fetch(`/api/weather?city=${encodeURIComponent(city)}&days=${encodeURIComponent(days)}`)).json()
 
   sourceBadge.textContent = data.source === 'open-meteo-live' ? '● Live: Open-Meteo API' : '● Demo: оффлайн-набор'
   sourceBadge.className = `badge ${data.source === 'open-meteo-live' ? 'live' : 'offline'}`
@@ -122,13 +180,15 @@ async function load() {
 }
 
 async function init() {
-  const res = await fetch('/api/cities')
-  const cities = await res.json()
+  const cities = OFFLINE_DEMO
+    ? DEMO_CITIES
+    : await (await fetch('/api/cities')).json()
   citySelect.innerHTML = cities.map((c) => `<option value="${c.id}">${c.name}</option>`).join('')
   citySelect.addEventListener('change', load)
   daysSelect.addEventListener('change', load)
   exportBtn.addEventListener('click', () => {
-    location.href = `/api/weather/export.csv?city=${encodeURIComponent(citySelect.value)}&days=${encodeURIComponent(daysSelect.value)}`
+    if (OFFLINE_DEMO) downloadCsv(citySelect.value, daysSelect.value)
+    else location.href = `/api/weather/export.csv?city=${encodeURIComponent(citySelect.value)}&days=${encodeURIComponent(daysSelect.value)}`
   })
   await load()
 }

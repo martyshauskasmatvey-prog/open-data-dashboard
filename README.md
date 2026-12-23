@@ -2,6 +2,7 @@
 
 [![CI](https://github.com/martyshauskasmatvey-prog/open-data-dashboard/actions/workflows/ci.yml/badge.svg)](.github/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
+
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688?logo=fastapi&logoColor=white)
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
 
@@ -16,6 +17,10 @@
 - 📈 **SVG-графики** без сторонних JS-бандлов: макс/мин температура, скользящее среднее, осадки.
 - 🚨 **Детектор аномалий** (|z-score| ≥ 2) с отметками прямо на графике и таблицей.
 - ⬇ **Экспорт CSV** одним кликом (`/api/weather/export.csv`).
+
+## Скриншот
+
+![Open Data Dashboard — графики, KPI и детектор аномалий](docs/screenshot.png)
 
 ## Запуск
 
