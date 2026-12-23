@@ -22,6 +22,8 @@
 
 ![Open Data Dashboard — графики, KPI и детектор аномалий](docs/screenshot.png)
 
+**🌐 Онлайн-демо (автономный режим):** https://martyshauskasmatvey-prog.github.io/open-data-dashboard/
+
 ## Запуск
 
 **Windows (one command):** `start-dev.cmd`
