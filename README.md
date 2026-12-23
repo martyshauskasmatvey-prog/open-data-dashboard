@@ -19,6 +19,8 @@
 
 ## Запуск
 
+**Windows (one command):** `start-dev.cmd`
+
 ```bash
 pip install -r requirements.txt
 uvicorn app.main:app --reload
